@@ -1,3 +1,8 @@
-# <App-Name>
+# FamilyTask manual
 
-Willkommen im Handbuch. Jede Seite in diesem Ordner wird zu einer Wiki-Seite.
+Every page in this folder becomes a wiki page.
+
+- [Sign-in](Sign-in) – magic links, passkeys, registration
+- [Family](Family) – members, roles and invitations
+- [API](API) – JSON API for the PWA and native apps
+- [Operations](Operations) – environment variables and deployment

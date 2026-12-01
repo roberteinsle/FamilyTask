@@ -14,7 +14,8 @@ RUN npm run build
 FROM serversideup/php:${PHP_VERSION}-cli-alpine AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
+# ext-intl (Filament) is missing in the CLI image; the runtime stage installs it
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --ignore-platform-req=ext-intl
 COPY . .
 # --no-scripts: kein artisan beim Build (Dateien gehören root, der Build läuft als www-data);
 # das Package-Manifest erzeugt Laravel beim Start bzw. AUTORUN optimize
@@ -35,6 +36,8 @@ ENV AUTORUN_ENABLED=true \
     NGINX_CLIENT_MAX_BODY_SIZE=30M
 
 USER root
+# Pull Alpine security fixes newer than the base image (Trivy fails on HIGH)
+RUN apk upgrade --no-cache
 RUN install-php-extensions intl gd zip bcmath exif pdo_pgsql
 # Legt fehlende storage-Ordner im Volume an, bevor AUTORUN läuft
 COPY --chmod=755 docker/entrypoint.d/40-storage.sh /etc/entrypoint.d/40-storage.sh
@@ -43,4 +46,6 @@ USER www-data
 WORKDIR /var/www/html
 COPY --chown=www-data:www-data --from=vendor /app /var/www/html
 COPY --chown=www-data:www-data --from=assets /app/public/build /var/www/html/public/build
+# Filament assets are git-ignored and composer scripts are skipped above
+RUN php artisan filament:assets --no-interaction
 RUN echo "${GIT_SHA}" > /var/www/html/VERSION_HASH
