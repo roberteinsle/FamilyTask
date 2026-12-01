@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Http\Responses\PasskeyConfirmationResponse;
 use App\Http\Responses\PasskeyLoginResponse;
+use App\Services\Push\PushSender;
+use App\Services\Push\WebPushSender;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -23,6 +25,8 @@ class AppServiceProvider extends ServiceProvider
         // Passkey package: finish sign-ins and redirect within the app.
         $this->app->singleton(PasskeyLoginResponseContract::class, PasskeyLoginResponse::class);
         $this->app->singleton(PasskeyConfirmationResponseContract::class, PasskeyConfirmationResponse::class);
+
+        $this->app->bind(PushSender::class, WebPushSender::class);
     }
 
     public function boot(): void
@@ -55,6 +59,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Generous: an offline client replays its whole queue at once.
         RateLimiter::for('task-write', fn (Request $request) => Limit::perMinute(60)->by('task:'.($request->user()->id ?? $request->ip())));
+        RateLimiter::for('push-subscription', fn (Request $request) => Limit::perMinute(10)->by('push:'.($request->user()->id ?? $request->ip())));
         RateLimiter::for('family-write', fn (Request $request) => Limit::perMinute(30)->by('family:'.($request->user()->id ?? $request->ip())));
 
         // Invitations send mail: per user per minute and per day.

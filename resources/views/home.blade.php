@@ -7,6 +7,22 @@
     <p id="offline-notice" class="notice" role="status" hidden>{{ __('You are offline. Your changes are saved on this device and sent as soon as you are back online.') }}</p>
     <p id="sync-error" class="error" role="alert" hidden></p>
 
+    {{-- Filled in by resources/js/push.js; stays hidden without JavaScript or push keys. --}}
+    <section id="push-card" class="card" hidden>
+        <h2 class="text-lg font-semibold">{{ __('Notifications') }}</h2>
+        <div data-push-state="off" hidden>
+            <p class="mt-1 text-muted">{{ __('Get a message on this device when someone finishes a task you created.') }}</p>
+            <button type="button" class="btn-primary mt-3" data-push-action="on">{{ __('Turn on notifications') }}</button>
+        </div>
+        <div data-push-state="on" hidden>
+            <p class="mt-1 text-muted">{{ __('Notifications are on for this device.') }}</p>
+            <button type="button" class="btn-link mt-2" data-push-action="off">{{ __('Turn off') }}</button>
+        </div>
+        <p data-push-state="install" class="mt-1 text-muted" hidden>{{ __('On iPhone and iPad, notifications only work in the installed app: tap Share, then "Add to Home Screen", and open FamilyTask from there.') }}</p>
+        <p data-push-state="denied" class="mt-1 text-muted" hidden>{{ __('Notifications are blocked for this site. You can allow them in your browser or system settings.') }}</p>
+        <p data-push-state="error" class="error" hidden>{{ __('That did not work. Please try again later.') }}</p>
+    </section>
+
     <section class="card">
         <h2 class="text-lg font-semibold">{{ __('New task') }}</h2>
         <form method="POST" action="{{ route('tasks.store') }}" class="mt-3 flex flex-col gap-3" data-task-action="create">

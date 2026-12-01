@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\FamilyController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\MemberController;
+use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\TaskController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,5 +32,10 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('api.tasks.destroy');
         Route::put('/tasks/{task}/done', [TaskController::class, 'complete'])->name('api.tasks.complete');
         Route::delete('/tasks/{task}/done', [TaskController::class, 'reopen'])->name('api.tasks.reopen');
+    });
+
+    Route::middleware('throttle:push-subscription')->group(function () {
+        Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])->name('api.push.store');
+        Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy'])->name('api.push.destroy');
     });
 });

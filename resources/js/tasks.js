@@ -1,3 +1,4 @@
+import { api } from './api';
 import { queue } from './offline-queue';
 
 // Progressive enhancement of the task list on the home page: forms are sent
@@ -9,31 +10,8 @@ const list = {
     done: () => document.getElementById('done-tasks'),
 };
 
-function xsrfToken() {
-    const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/);
-    return match ? decodeURIComponent(match[1]) : '';
-}
-
-async function send(entry, retried = false) {
-    const response = await fetch(entry.url, {
-        method: entry.method,
-        credentials: 'same-origin',
-        headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-XSRF-TOKEN': xsrfToken(),
-        },
-        body: entry.body ? JSON.stringify(entry.body) : undefined,
-    });
-
-    if (response.status === 419 && !retried) {
-        // Session token rotated (e.g. page came from the offline cache): fetch a fresh one.
-        await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' });
-        return send(entry, true);
-    }
-
-    return response;
+function send(entry) {
+    return api(entry.method, entry.url, entry.body);
 }
 
 let flushing = false;
@@ -217,14 +195,10 @@ export async function initTasks() {
     }
 }
 
-/** On sign-out nothing of the family stays on the device. */
-export function initLogout() {
-    document.querySelectorAll('form[data-logout]').forEach((form) => {
-        form.addEventListener('submit', () => {
-            navigator.serviceWorker?.controller?.postMessage('clear');
-            if ('indexedDB' in window) {
-                queue.clear().catch(() => {});
-            }
-        });
-    });
+/** Called on sign-out: nothing of the family stays on the device. */
+export async function forgetLocalData() {
+    navigator.serviceWorker?.controller?.postMessage('clear');
+    if ('indexedDB' in window) {
+        await queue.clear().catch(() => {});
+    }
 }

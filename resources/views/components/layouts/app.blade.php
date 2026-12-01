@@ -12,6 +12,11 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">
     <meta name="mobile-web-app-capable" content="yes">
+    @auth
+        @if (\App\Services\Push\WebPushSender::configured())
+            <meta name="vapid-public-key" content="{{ config('familytask.push.public_key') }}">
+        @endif
+    @endauth
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

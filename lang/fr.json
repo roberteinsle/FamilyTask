@@ -107,5 +107,15 @@
     "due :date": "pour le :date",
     "for :name": "pour :name",
     "for everyone": "pour tout le monde",
-    "for you": "pour toi"
+    "for you": "pour toi",
+    ":name finished a task": ":name a terminé une tâche",
+    "Notifications": "Notifications",
+    "Get a message on this device when someone finishes a task you created.": "Reçois un message sur cet appareil quand quelqu'un termine une tâche que tu as créée.",
+    "Turn on notifications": "Activer les notifications",
+    "Notifications are on for this device.": "Les notifications sont activées sur cet appareil.",
+    "Turn off": "Désactiver",
+    "On iPhone and iPad, notifications only work in the installed app: tap Share, then \"Add to Home Screen\", and open FamilyTask from there.": "Sur iPhone et iPad, les notifications ne fonctionnent que dans l'app installée : touche « Partager », puis « Sur l'écran d'accueil », et ouvre FamilyTask depuis là.",
+    "Notifications are blocked for this site. You can allow them in your browser or system settings.": "Les notifications sont bloquées pour ce site. Tu peux les autoriser dans les réglages du navigateur ou du système.",
+    "That did not work. Please try again later.": "Cela n'a pas fonctionné. Réessaie plus tard.",
+    "This is not a known push service.": "Ce n'est pas un service de notifications connu."
 }

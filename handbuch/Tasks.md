@@ -12,7 +12,14 @@ The home page is the task list: a form for new tasks, "To do" and "Done recently
 
 A task is for one member or for everyone, and can have a due date. Overdue tasks show their date in red.
 
-When someone other than the creator ticks a task off, the app fires the event `TaskCompleted`; the push notification to the creator hooks in there.
+## Notifications
+
+When someone other than the creator ticks a task off, the creator gets a push notification on every device where they turned notifications on ("Max finished a task" with the task's title, in the creator's language). Tapping it opens the app.
+
+- Turn on: the card "Notifications" on the home page, once per device. It disappears once notifications are on.
+- **iPhone/iPad:** only in the installed app (iOS 16.4 or later). Install it first (Share → "Add to Home Screen"), open it from the home screen, then turn on notifications there.
+- Signing out turns notifications off for that device.
+- Technically: Web Push with VAPID (`WebPushSender`, keys from the environment), a Laravel notification channel (`WebPushChannel`), sent after the response. The server only sends to the push services of the browsers (Google, Mozilla, Apple, Microsoft). Subscriptions the push service reports as gone are deleted.
 
 ## Offline
 
