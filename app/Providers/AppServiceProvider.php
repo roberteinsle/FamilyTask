@@ -42,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('global', fn (Request $request) => Limit::perMinute(120)->by((string) $request->ip()));
 
-        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by('api:'.($request->user()?->id ?? $request->ip())));
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by('api:'.($request->user()->id ?? $request->ip())));
 
         // Requesting links: per IP here, per address inside MagicLinkService.
         RateLimiter::for('magic-link-request', fn (Request $request) => [
@@ -52,12 +52,12 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('magic-link-consume', fn (Request $request) => Limit::perMinute(10)->by('ml-use:'.$request->ip()));
 
-        RateLimiter::for('family-write', fn (Request $request) => Limit::perMinute(30)->by('family:'.($request->user()?->id ?? $request->ip())));
+        RateLimiter::for('family-write', fn (Request $request) => Limit::perMinute(30)->by('family:'.($request->user()->id ?? $request->ip())));
 
         // Invitations send mail: per user per minute and per day.
         RateLimiter::for('invite', fn (Request $request) => [
-            Limit::perMinute(5)->by('invite:'.($request->user()?->id ?? $request->ip())),
-            Limit::perDay(30)->by('invite-d:'.($request->user()?->id ?? $request->ip())),
+            Limit::perMinute(5)->by('invite:'.($request->user()->id ?? $request->ip())),
+            Limit::perDay(30)->by('invite-d:'.($request->user()->id ?? $request->ip())),
         ]);
     }
 }
