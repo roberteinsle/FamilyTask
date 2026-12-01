@@ -13,9 +13,10 @@ function subscriptionPayload(string $endpoint = 'https://fcm.googleapis.com/fcm/
 {
     return [
         'endpoint' => $endpoint,
+        // Made-up keys in the browser's format (base64url), generated so no key-like literal sits in the repo.
         'keys' => [
-            'p256dh' => 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM',
-            'auth' => 'tBHItJI5svbpez7KI4CCXg',
+            'p256dh' => rtrim(strtr(base64_encode(str_repeat('p', 65)), '+/', '-_'), '='),
+            'auth' => rtrim(strtr(base64_encode(str_repeat('a', 16)), '+/', '-_'), '='),
         ],
         'content_encoding' => 'aes128gcm',
     ];
