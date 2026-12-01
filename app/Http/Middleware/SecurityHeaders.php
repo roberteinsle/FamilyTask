@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class SecurityHeaders
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        /** @var Response $response */
+        $response = $next($request);
+
+        $headers = $response->headers;
+
+        // Alpine/Livewire (Filament) need 'unsafe-eval' and inline styles.
+        $vite = app()->isLocal() ? ' http://localhost:5173 ws://localhost:5173' : '';
+        $headers->set('Content-Security-Policy', implode('; ', [
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval'".$vite,
+            "style-src 'self' 'unsafe-inline'".$vite,
+            "img-src 'self' data: blob:",
+            "font-src 'self' data:".$vite,
+            "connect-src 'self'".$vite,
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'none'",
+        ]));
+        $headers->set('X-Frame-Options', 'DENY');
+        $headers->set('X-Content-Type-Options', 'nosniff');
+        $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
+        // Token pages set "no-referrer" themselves (NoReferrer) and keep it.
+        if (! $headers->has('Referrer-Policy')) {
+            $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        }
+
+        // Behind Cloudflare/Traefik the request may arrive as plain HTTP; APP_URL tells the truth.
+        if ($request->isSecure() || (app()->isProduction() && str_starts_with((string) config('app.url'), 'https://'))) {
+            $headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        }
+
+        return $response;
+    }
+}

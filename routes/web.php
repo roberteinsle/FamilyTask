@@ -1,0 +1,61 @@
+<?php
+
+use App\Http\Controllers\Account\ConfirmIdentityController;
+use App\Http\Controllers\Account\PasskeyPromptController;
+use App\Http\Controllers\Auth\InvitationController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\MagicLinkController;
+use App\Http\Controllers\FamilyController;
+use App\Http\Controllers\HomeController;
+use App\Http\Middleware\NoReferrer;
+use App\Support\SecureToken;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'show'])->name('login');
+    Route::post('/login', [LoginController::class, 'send'])
+        ->middleware('throttle:magic-link-request')
+        ->name('login.send');
+
+    // Token format is checked by the route constraint before any query runs: anything else is a 404.
+    Route::middleware([NoReferrer::class, 'throttle:magic-link-consume'])->group(function () {
+        Route::get('/login/{token}', [MagicLinkController::class, 'show'])->where('token', SecureToken::PATTERN)->name('magic-link.show');
+        Route::post('/login/{token}', [MagicLinkController::class, 'consume'])->where('token', SecureToken::PATTERN)->name('magic-link.consume');
+    });
+});
+
+// Invitation links work signed in or not; the magic link they send decides.
+Route::middleware([NoReferrer::class])->group(function () {
+    Route::get('/invite/{token}', [InvitationController::class, 'show'])
+        ->where('token', SecureToken::PATTERN)
+        ->middleware('throttle:magic-link-consume')
+        ->name('invitation.show');
+    Route::post('/invite/{token}', [InvitationController::class, 'send'])
+        ->where('token', SecureToken::PATTERN)
+        ->middleware('throttle:magic-link-request')
+        ->name('invitation.send');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/', HomeController::class)->name('home');
+    Route::post('/logout', LogoutController::class)->name('logout');
+
+    Route::get('/family/new', [FamilyController::class, 'create'])->name('family.create');
+    Route::post('/family', [FamilyController::class, 'store'])->middleware('throttle:family-write')->name('family.store');
+    Route::get('/family', [FamilyController::class, 'show'])->name('family.show');
+    Route::middleware('throttle:family-write')->group(function () {
+        Route::post('/family/members', [FamilyController::class, 'storeMember'])->name('family.members.store');
+        Route::delete('/family/members/{member}', [FamilyController::class, 'destroyMember'])->name('family.members.destroy');
+    });
+    Route::post('/family/members/{member}/invite', [FamilyController::class, 'invite'])
+        ->middleware('throttle:invite')
+        ->name('family.members.invite');
+
+    Route::get('/account/passkey', [PasskeyPromptController::class, 'show'])->name('account.passkey-prompt');
+    Route::post('/account/passkey/dismiss', [PasskeyPromptController::class, 'dismiss'])->name('account.passkey-prompt.dismiss');
+
+    // Laravel's password.confirm without passwords: passkey or sign in again.
+    Route::get('/account/confirm', [ConfirmIdentityController::class, 'show'])->name('password.confirm');
+    Route::post('/account/confirm/sign-in-again', [ConfirmIdentityController::class, 'reauthenticate'])->name('password.reauthenticate');
+});

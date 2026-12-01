@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Providers;
+
+use App\Http\Responses\PasskeyConfirmationResponse;
+use App\Http\Responses\PasskeyLoginResponse;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
+use Laravel\Passkeys\Contracts\PasskeyConfirmationResponse as PasskeyConfirmationResponseContract;
+use Laravel\Passkeys\Contracts\PasskeyLoginResponse as PasskeyLoginResponseContract;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /** UUID route parameters: anything else is a 404 before a query runs (PostgreSQL would fail with 500). */
+    public const UUID_PATTERN = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
+
+    public function register(): void
+    {
+        // Passkey package: finish sign-ins and redirect within the app.
+        $this->app->singleton(PasskeyLoginResponseContract::class, PasskeyLoginResponse::class);
+        $this->app->singleton(PasskeyConfirmationResponseContract::class, PasskeyConfirmationResponse::class);
+    }
+
+    public function boot(): void
+    {
+        if ($this->app->isProduction()) {
+            // Generated URLs use APP_URL, never the Host header of the request.
+            URL::forceRootUrl((string) config('app.url'));
+            URL::forceScheme('https');
+        }
+
+        Route::pattern('member', self::UUID_PATTERN);
+
+        $this->configureRateLimits();
+    }
+
+    private function configureRateLimits(): void
+    {
+        RateLimiter::for('global', fn (Request $request) => Limit::perMinute(120)->by((string) $request->ip()));
+
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by('api:'.($request->user()?->id ?? $request->ip())));
+
+        // Requesting links: per IP here, per address inside MagicLinkService.
+        RateLimiter::for('magic-link-request', fn (Request $request) => [
+            Limit::perMinute(5)->by('ml-req:'.$request->ip()),
+            Limit::perHour(30)->by('ml-req-h:'.$request->ip()),
+        ]);
+
+        RateLimiter::for('magic-link-consume', fn (Request $request) => Limit::perMinute(10)->by('ml-use:'.$request->ip()));
+
+        RateLimiter::for('family-write', fn (Request $request) => Limit::perMinute(30)->by('family:'.($request->user()?->id ?? $request->ip())));
+
+        // Invitations send mail: per user per minute and per day.
+        RateLimiter::for('invite', fn (Request $request) => [
+            Limit::perMinute(5)->by('invite:'.($request->user()?->id ?? $request->ip())),
+            Limit::perDay(30)->by('invite-d:'.($request->user()?->id ?? $request->ip())),
+        ]);
+    }
+}

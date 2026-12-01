@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\PasskeyAuthenticatable;
+use Laravel\Sanctum\HasApiTokens;
+
+/**
+ * Internal fields (is_admin, last_login_at, passkey_prompt_dismissed_at) are not
+ * fillable; services set them with forceFill.
+ *
+ * @property int $id
+ * @property string|null $name
+ * @property string $email
+ * @property string|null $locale
+ * @property bool $is_admin
+ * @property Carbon|null $last_login_at
+ * @property Carbon|null $passkey_prompt_dismissed_at
+ * @property-read Member|null $member
+ */
+#[Fillable(['name', 'email', 'locale'])]
+#[Hidden(['remember_token'])]
+class User extends Authenticatable implements FilamentUser, HasName, PasskeyUser
+{
+    /** @use HasFactory<UserFactory> */
+    use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'passkey_prompt_dismissed_at' => 'datetime',
+            'is_admin' => 'boolean',
+        ];
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $panel->getId() === 'admin' && $this->is_admin;
+    }
+
+    public function getFilamentName(): string
+    {
+        return $this->name ?? $this->email;
+    }
+
+    /**
+     * The member slot this account fills in its family (at most one).
+     *
+     * @return HasOne<Member, $this>
+     */
+    public function member(): HasOne
+    {
+        return $this->hasOne(Member::class);
+    }
+}

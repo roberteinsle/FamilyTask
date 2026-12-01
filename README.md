@@ -1,15 +1,27 @@
-# <App-Name>
+# FamilyTask
 
-<Kurzbeschreibung in einem Satz.>
+A small, offline-capable task planner for families. Create your family, add members, assign tasks, tick them off – and whoever created a task gets a push notification when it is done. Works as an installable web app (PWA) on phones, including iOS.
 
-## Schnellstart
+Languages: English, German, French, Spanish.
 
-1. Codespace öffnen (Code → Codespaces → Create codespace on main).
-2. Nur beim ersten Mal: `bin/init-laravel.sh`
-3. `php artisan serve` und in einem zweiten Terminal `npm run dev`
+## Quick start
 
-Details stehen im Handbuch (`handbuch/`, Quelle des Wikis).
+1. Open a Codespace (Code → Codespaces → Create codespace on main).
+2. `cp .env.example .env && php artisan key:generate && php artisan migrate`
+3. `php artisan serve` and, in a second terminal, `npm run dev`
 
-## Betrieb
+Sign-in links end up in `storage/logs/laravel.log` locally (`MAIL_MAILER=log`). Set `ADMIN_EMAIL` or `REGISTRATION_OPEN=true` to create the first account.
 
-GitHub Actions baut das Image und schiebt es nach GHCR, Coolify holt es nur (`deploy/docker-compose.coolify.yml`). PostgreSQL ist eine eigene Coolify-Ressource.
+Details are in the manual (`handbuch/`, source of the wiki).
+
+## Stack
+
+Laravel 13, Filament 5 (admin under `/admin`), PostgreSQL 18, Blade + Tailwind 4, Sanctum (JSON API for the PWA and future native apps), passkeys and magic links (no passwords).
+
+## Operations
+
+GitHub Actions tests the code, builds the image and pushes it to GHCR; Coolify only pulls it (`deploy/docker-compose.coolify.yml`). PostgreSQL is a separate Coolify resource.
+
+## License
+
+AGPL-3.0
