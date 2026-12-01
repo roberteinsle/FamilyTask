@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\MagicLinkController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\TaskController;
 use App\Http\Middleware\NoReferrer;
 use App\Support\SecureToken;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,13 @@ Route::middleware([NoReferrer::class])->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::post('/logout', LogoutController::class)->name('logout');
+
+    Route::middleware('throttle:task-write')->group(function () {
+        Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+        Route::put('/tasks/{task}/done', [TaskController::class, 'complete'])->name('tasks.complete');
+        Route::delete('/tasks/{task}/done', [TaskController::class, 'reopen'])->name('tasks.reopen');
+        Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+    });
 
     Route::get('/family/new', [FamilyController::class, 'create'])->name('family.create');
     Route::post('/family', [FamilyController::class, 'store'])->middleware('throttle:family-write')->name('family.store');

@@ -13,7 +13,15 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | PATCH | `/api/members/{id}` | Change `name`/`role` |
 | DELETE | `/api/members/{id}` | Remove (soft delete) |
 | POST | `/api/members/{id}/invitation` | Invite an `email` into the member |
+| GET | `/api/tasks` | Tasks; `?since=<ISO 8601>` returns changes since then, including deleted tasks (`deleted_at`) |
+| POST | `/api/tasks` | Create (`title`, optional `notes`, `due_on` as `YYYY-MM-DD`, `assignee_id`, `id` as UUID for offline creation). Sending the same `id` again returns the existing task (200) instead of a duplicate. |
+| PATCH | `/api/tasks/{id}` | Change `title`, `notes`, `due_on`, `assignee_id` (creator or parent) |
+| DELETE | `/api/tasks/{id}` | Delete (soft delete; creator or parent) |
+| PUT | `/api/tasks/{id}/done` | Tick off (any family member). Ticking off a done task changes nothing. |
+| DELETE | `/api/tasks/{id}/done` | Reopen (any family member) |
 
 ## Offline sync
 
-Records use UUIDs chosen by the server or the client, `updated_at` and soft deletes. A client stores `meta.server_time` from the last sync and asks for `?since=` that value next time. Members of other families answer 404.
+Records use UUIDs chosen by the server or the client, `updated_at` and soft deletes. A client stores `meta.server_time` from the last sync and asks for `?since=` that value next time. Members and tasks of other families answer 404.
+
+All writes are idempotent, so an offline client can replay its queue after a lost connection: creating with the same `id`, ticking off twice or reopening twice gives the same result. A 404 on replay means the task was deleted meanwhile; the client drops that change.

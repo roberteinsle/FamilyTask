@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\FamilyController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\MemberController;
+use App\Http\Controllers\Api\TaskController;
 use Illuminate\Support\Facades\Route;
 
 // JSON API for the PWA (session cookie via Sanctum) and later native apps (tokens).
@@ -22,4 +23,13 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::post('/members/{member}/invitation', [MemberController::class, 'invite'])
         ->middleware('throttle:invite')
         ->name('api.members.invite');
+
+    Route::get('/tasks', [TaskController::class, 'index'])->name('api.tasks.index');
+    Route::middleware('throttle:task-write')->group(function () {
+        Route::post('/tasks', [TaskController::class, 'store'])->name('api.tasks.store');
+        Route::patch('/tasks/{task}', [TaskController::class, 'update'])->name('api.tasks.update');
+        Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('api.tasks.destroy');
+        Route::put('/tasks/{task}/done', [TaskController::class, 'complete'])->name('api.tasks.complete');
+        Route::delete('/tasks/{task}/done', [TaskController::class, 'reopen'])->name('api.tasks.reopen');
+    });
 });

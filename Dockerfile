@@ -3,7 +3,8 @@
 ARG PHP_VERSION=8.5
 
 # --- Stufe 1: Frontend-Assets (Vite) ---
-FROM node:25-alpine AS assets
+# Node LTS only (even major versions).
+FROM node:26-alpine AS assets
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci

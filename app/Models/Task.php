@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\TaskFactory;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+
+/**
+ * A task of a family. family_id, created_by_id and the completion fields are
+ * internal and only set by TaskService (forceFill).
+ *
+ * @property string $id
+ * @property string $family_id
+ * @property string $title
+ * @property string|null $notes
+ * @property string|null $assignee_id
+ * @property string|null $created_by_id
+ * @property Carbon|null $due_on
+ * @property Carbon|null $completed_at
+ * @property string|null $completed_by_id
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ * @property Carbon|null $deleted_at
+ * @property-read Family $family
+ * @property-read Member|null $assignee
+ * @property-read Member|null $creator
+ * @property-read Member|null $completer
+ */
+class Task extends Model
+{
+    /** @use HasFactory<TaskFactory> */
+    use HasFactory, HasUuids, SoftDeletes;
+
+    protected $fillable = ['title', 'notes', 'due_on'];
+
+    protected function casts(): array
+    {
+        return [
+            'due_on' => 'date',
+            'completed_at' => 'datetime',
+        ];
+    }
+
+    public function isDone(): bool
+    {
+        return $this->completed_at !== null;
+    }
+
+    /**
+     * @return BelongsTo<Family, $this>
+     */
+    public function family(): BelongsTo
+    {
+        return $this->belongsTo(Family::class);
+    }
+
+    /**
+     * @return BelongsTo<Member, $this>
+     */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(Member::class, 'assignee_id')->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<Member, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(Member::class, 'created_by_id')->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<Member, $this>
+     */
+    public function completer(): BelongsTo
+    {
+        return $this->belongsTo(Member::class, 'completed_by_id')->withTrashed();
+    }
+}
