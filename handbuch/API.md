@@ -19,6 +19,8 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | DELETE | `/api/tasks/{id}` | Delete (soft delete; creator or parent) |
 | PUT | `/api/tasks/{id}/done` | Tick off (any family member). Ticking off a done task changes nothing. |
 | DELETE | `/api/tasks/{id}/done` | Reopen (any family member) |
+| POST | `/api/push-subscriptions` | Save the browser's push subscription (`endpoint`, `keys.p256dh`, `keys.auth`, optional `content_encoding`). Only endpoints of known push services. |
+| DELETE | `/api/push-subscriptions` | Remove it (`endpoint`) |
 
 ## Offline sync
 

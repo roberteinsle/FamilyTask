@@ -1,0 +1,4 @@
+# Known false positives (fingerprint = commit:file:rule:line). Only add entries
+# for values that are verifiably not secrets, with a reason.
+# Made-up browser push keys in a test, replaced by generated values in the next commit.
+ad56eb82655ab32b1a1bfb5c31b7403b3daf3eb5:tests/Feature/Push/PushTest.php:generic-api-key:18

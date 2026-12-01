@@ -40,4 +40,24 @@ return [
     */
     'trust_cloudflare' => (bool) env('TRUST_CLOUDFLARE', false),
 
+    /*
+    | Web Push (VAPID). Generate a key pair once with
+    | `php artisan push:vapid-keys`; the private key only lives in Coolify.
+    | Without keys the app works, just without push notifications.
+    */
+    'push' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        // Contact for push services: mailto: or https URL. Defaults to APP_URL.
+        'subject' => env('VAPID_SUBJECT', env('APP_URL')),
+        // The server only posts to the browsers' push services (no SSRF via
+        // made-up endpoints). A host matches itself or any subdomain.
+        'allowed_hosts' => [
+            'fcm.googleapis.com',            // Chrome, Edge, Android
+            'push.services.mozilla.com',     // Firefox
+            'push.apple.com',                // Safari, iOS home screen apps
+            'notify.windows.com',            // Windows
+        ],
+    ],
+
 ];

@@ -2,7 +2,7 @@
 // Pages: network first, the last home page as fallback. Built assets and
 // icons: cache first (file names carry a hash). The API is never cached;
 // offline changes wait in IndexedDB (resources/js/offline-queue.js).
-const VERSION = 'v1';
+const VERSION = 'v2';
 const PAGES = `pages-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 
@@ -82,3 +82,37 @@ async function cacheFirst(request) {
     }
     return response;
 }
+
+// Web Push: the server sends {title, body, url, tag} (App\Services\Push\PushMessage).
+self.addEventListener('push', (event) => {
+    let data = {};
+    try {
+        data = event.data ? event.data.json() : {};
+    } catch {
+        data = { body: event.data?.text() };
+    }
+    event.waitUntil(self.registration.showNotification(data.title || 'FamilyTask', {
+        body: data.body || '',
+        tag: data.tag || undefined,
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        data: { url: data.url || '/' },
+    }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const target = new URL(event.notification.data?.url || '/', self.location.origin);
+    if (target.origin !== self.location.origin) {
+        return; // Only ever open the app itself.
+    }
+    event.waitUntil((async () => {
+        for (const client of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
+            if (new URL(client.url).origin === target.origin) {
+                await client.focus();
+                return client.navigate(target.href);
+            }
+        }
+        return self.clients.openWindow(target.href);
+    })());
+});
