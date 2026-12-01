@@ -56,3 +56,17 @@
         @apply mt-1.5 text-sm text-danger;
     }
 }
+
+@layer components {
+    .task-check {
+        @apply mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-line bg-white text-transparent transition hover:border-brand;
+    }
+
+    .task-check[aria-pressed='true'] {
+        @apply border-brand bg-brand text-white;
+    }
+
+    .task[data-done='1'] .task-title {
+        @apply text-muted line-through;
+    }
+}

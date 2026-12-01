@@ -7,6 +7,11 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0f766e">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -20,7 +25,7 @@
             @auth
                 <nav class="flex items-center gap-4 text-sm">
                     <a href="{{ route('family.show') }}" class="text-muted hover:text-ink">{{ __('Family') }}</a>
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" data-logout>
                         @csrf
                         <button type="submit" class="text-muted hover:text-ink">{{ __('Sign out') }}</button>
                     </form>

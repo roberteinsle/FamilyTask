@@ -1,0 +1,62 @@
+<?php
+
+use App\Models\Member;
+use App\Models\Task;
+use App\Models\User;
+
+it('shows open and recently done tasks on the home page', function () {
+    $erika = parentUser();
+    $family = $erika->member->family_id;
+    Task::factory()->create(['family_id' => $family, 'title' => 'Feed the cat']);
+    Task::factory()->done()->create(['family_id' => $family, 'title' => 'Take out the trash']);
+    Task::factory()->create(['family_id' => $family, 'title' => 'Long ago', 'completed_at' => now()->subDays(30)]);
+    Task::factory()->create(['title' => 'Other family']);
+
+    $this->actingAs($erika)->get('/')
+        ->assertOk()
+        ->assertSee('Feed the cat')
+        ->assertSee('Take out the trash')
+        ->assertDontSee('Long ago')
+        ->assertDontSee('Other family')
+        ->assertSee('manifest.webmanifest', false);
+});
+
+it('works without JavaScript: create, tick off, reopen and delete', function () {
+    $erika = parentUser();
+
+    $this->actingAs($erika)->post('/tasks', ['title' => 'Water the plants', 'assignee_id' => '', 'due_on' => ''])
+        ->assertRedirect(route('home'));
+    $task = Task::where('title', 'Water the plants')->firstOrFail();
+    expect($task->assignee_id)->toBeNull()->and($task->due_on)->toBeNull();
+
+    $this->actingAs($erika)->put("/tasks/{$task->id}/done")->assertRedirect(route('home'));
+    expect($task->fresh()->isDone())->toBeTrue();
+
+    $this->actingAs($erika)->delete("/tasks/{$task->id}/done")->assertRedirect(route('home'));
+    expect($task->fresh()->isDone())->toBeFalse();
+
+    $this->actingAs($erika)->delete("/tasks/{$task->id}")->assertRedirect(route('home'));
+    expect(Task::find($task->id))->toBeNull();
+});
+
+it('escapes task titles', function () {
+    $erika = parentUser();
+    Task::factory()->create(['family_id' => $erika->member->family_id, 'title' => '<script>alert(1)</script>']);
+
+    $this->actingAs($erika)->get('/')->assertDontSee('<script>alert(1)</script>', false)->assertSee('&lt;script&gt;', false);
+});
+
+it('shows the delete button only to the creator and parents', function () {
+    $erika = parentUser();
+    $max = User::factory()->create();
+    Member::factory()->child()->withUser($max)->create(['family_id' => $erika->member->family_id]);
+    $task = Task::factory()->create(['family_id' => $erika->member->family_id, 'created_by_id' => $erika->member->id]);
+
+    $this->actingAs($max)->get('/')->assertDontSee(route('tasks.destroy', $task).'"', false);
+    $this->actingAs($erika)->get('/')->assertSee(route('tasks.destroy', $task).'"', false);
+});
+
+it('serves the PWA files', function () {
+    expect(file_exists(public_path('sw.js')))->toBeTrue()
+        ->and(json_decode((string) file_get_contents(public_path('manifest.webmanifest')), true)['start_url'])->toBe('/');
+});
