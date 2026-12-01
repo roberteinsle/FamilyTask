@@ -2,9 +2,11 @@
 
 namespace App\Services\Push;
 
+use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Log;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
+use Psr\Http\Client\ClientInterface;
 use Throwable;
 
 /**
@@ -15,7 +17,8 @@ use Throwable;
  */
 class WebPushSender implements PushSender
 {
-    public function __construct(private PushSubscriptionService $subscriptions) {}
+    /** @param  ClientInterface|null  $http  tests pass a mocked client */
+    public function __construct(private PushSubscriptionService $subscriptions, private ?ClientInterface $http = null) {}
 
     public static function configured(): bool
     {
@@ -35,7 +38,7 @@ class WebPushSender implements PushSender
                     'publicKey' => (string) config('familytask.push.public_key'),
                     'privateKey' => (string) config('familytask.push.private_key'),
                 ],
-            ], ['TTL' => 86400, 'urgency' => 'normal'], 5);
+            ], ['TTL' => 86400, 'urgency' => 'normal'], $this->http ?? new Client(['timeout' => 5, 'connect_timeout' => 3]));
 
             $payload = (string) json_encode($message->toArray());
 

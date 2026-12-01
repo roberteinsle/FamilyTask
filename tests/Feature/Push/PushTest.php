@@ -6,7 +6,14 @@ use App\Models\Task;
 use App\Models\User;
 use App\Services\Push\PushMessage;
 use App\Services\Push\PushSender;
+use App\Services\Push\PushSubscriptionService;
 use App\Services\Push\WebPushSender;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Response;
+use Minishlink\WebPush\VAPID;
 use Tests\Support\FakePushSender;
 
 function subscriptionPayload(string $endpoint = 'https://fcm.googleapis.com/fcm/send/abc123'): array
@@ -169,4 +176,36 @@ it('generates VAPID keys without writing them anywhere', function () {
         ->expectsOutputToContain('VAPID_PUBLIC_KEY=')
         ->expectsOutputToContain('VAPID_PRIVATE_KEY=')
         ->assertSuccessful();
+});
+
+it('encrypts and sends pushes and forgets subscriptions the push service reports as gone', function () {
+    $keys = VAPID::createVapidKeys();
+    config(['familytask.push.public_key' => $keys['publicKey'], 'familytask.push.private_key' => $keys['privateKey'], 'familytask.push.subject' => 'https://familytask.example.com']);
+
+    // A real browser key pair, generated for the test.
+    $browser = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
+    $ec = openssl_pkey_get_details($browser)['ec'];
+    $b64 = fn (string $bytes) => rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+    $erika = parentUser();
+    $service = app(PushSubscriptionService::class);
+    foreach (['https://fcm.googleapis.com/fcm/send/alive', 'https://fcm.googleapis.com/fcm/send/gone'] as $endpoint) {
+        $service->subscribe($erika, $endpoint, $b64("\x04".$ec['x'].$ec['y']), $b64(random_bytes(16)), 'aes128gcm');
+    }
+
+    $history = [];
+    $stack = HandlerStack::create(new MockHandler([
+        new Response(201),
+        new Response(410),
+    ]));
+    $stack->push(Middleware::history($history));
+    $sender = new WebPushSender($service, new Client(['handler' => $stack]));
+
+    $sender->send($erika->pushSubscriptions()->orderBy('id')->get(), new PushMessage('Max finished a task', 'Feed the cat'));
+
+    expect($history)->toHaveCount(2);
+    $request = $history[0]['request'];
+    expect($request->getHeaderLine('Content-Encoding'))->toBe('aes128gcm')
+        ->and($request->getHeaderLine('Authorization'))->toStartWith('vapid t=')
+        ->and((string) $request->getBody())->not->toContain('Feed the cat'); // encrypted
+    expect($erika->pushSubscriptions()->pluck('endpoint')->all())->toBe(['https://fcm.googleapis.com/fcm/send/alive']);
 });
