@@ -15,7 +15,7 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $supported = array_keys((array) config('familytask.locales'));
+        $supported = array_keys((array) config('familyos.locales'));
         $userLocale = $request->user()?->locale;
 
         $chosen = $request->query('lang');

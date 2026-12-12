@@ -1,12 +1,12 @@
 {
-    "name": "FamilyTask",
-    "short_name": "FamilyTask",
-    "description": "Tasks for the whole family, online and offline.",
+    "name": "FamilyOS",
+    "short_name": "FamilyOS",
+    "description": "The family app for tasks and more, online and offline.",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
     "background_color": "#fafaf9",
-    "theme_color": "#0f766e",
+    "theme_color": "#4338ca",
     "icons": [
         { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
         { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

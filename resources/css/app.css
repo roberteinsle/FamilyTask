@@ -6,9 +6,9 @@
     /* System fonts only: no external resources (privacy standard). */
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
 
-    --color-brand: #0f766e;
-    --color-brand-strong: #115e59;
-    --color-brand-soft: #ccfbf1;
+    --color-brand: #4338ca;
+    --color-brand-strong: #3730a3;
+    --color-brand-soft: #e0e7ff;
     --color-ink: #1c1917;
     --color-muted: #78716c;
     --color-line: #e7e5e4;
@@ -68,5 +68,20 @@
 
     .task[data-done='1'] .task-title {
         @apply text-muted line-through;
+    }
+}
+
+@layer components {
+    /* Mobile bottom tab bar (Jakob's law: 3–5 main areas). */
+    .tab-bar {
+        @apply fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)];
+    }
+
+    .tab {
+        @apply flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium text-muted;
+    }
+
+    .tab-active {
+        @apply text-brand;
     }
 }

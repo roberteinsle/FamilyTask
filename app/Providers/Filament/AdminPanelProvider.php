@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Modules\ModuleRegistry;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,9 +29,11 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             // No Filament login (it would use passwords): /admin redirects to the app's /login.
             ->colors([
-                'primary' => Color::Teal,
+                'primary' => Color::Indigo,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
+            // Modules bring their own resources through the registry.
+            ->resources(app(ModuleRegistry::class)->filamentResources())
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,

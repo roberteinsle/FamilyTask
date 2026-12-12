@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Mail;
 beforeEach(function () {
     $this->withoutDefer();
     Mail::fake();
-    config(['familytask.registration_open' => false, 'familytask.admin_email' => 'admin@example.com']);
+    config(['familyos.registration_open' => false, 'familyos.admin_email' => 'admin@example.com']);
 });
 
 it('sends a link to an existing account and signs in after confirming', function () {
@@ -53,7 +53,7 @@ it('does not register new accounts while registration is closed', function () {
 });
 
 it('registers new accounts when registration is open', function () {
-    config(['familytask.registration_open' => true]);
+    config(['familyos.registration_open' => true]);
 
     $this->post('/login', ['email' => 'max@example.com']);
     $this->post('/login/'.tokenFromUrl(sentMagicLinkUrl()));

@@ -30,7 +30,7 @@ class TaskCompletedNotification extends Notification implements HasWebPush
         return new PushMessage(
             title: __(':name finished a task', ['name' => $this->completedBy->name], $locale),
             body: $this->task->title,
-            url: '/',
+            url: '/tasks',
             tag: 'task-'.$this->task->id,
         );
     }

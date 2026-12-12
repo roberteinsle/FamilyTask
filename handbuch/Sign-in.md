@@ -1,6 +1,6 @@
 # Sign-in
 
-FamilyTask has no passwords.
+FamilyOS has no passwords.
 
 - **Magic link:** enter your email on `/login`. If the address may sign in, a link arrives that is valid for 15 minutes and works once. Opening it shows a button; only pressing it signs you in (mail scanners open links in advance). The answer on the page is always the same, whether the address exists or not.
 - **Passkey:** after the first sign-in by link, the app offers to set up a passkey (fingerprint, face or device PIN). Next time, "Sign in with passkey" or the email field's autofill signs you in directly.

@@ -118,7 +118,7 @@ it('pushes to the creator when someone else ticks their task off, in the creator
     expect($push->sent[0]['endpoints'])->toBe(['https://fcm.googleapis.com/fcm/send/abc123'])
         ->and($message->title)->toBe('Max hat eine Aufgabe erledigt')
         ->and($message->body)->toBe('Spülmaschine ausräumen')
-        ->and($message->url)->toBe('/')
+        ->and($message->url)->toBe('/tasks')
         ->and($message->tag)->toBe('task-'.$task->id);
 });
 
@@ -152,7 +152,7 @@ it('never pushes to devices of other accounts', function () {
 });
 
 it('does nothing without VAPID keys and hides the key from the page', function () {
-    config(['familytask.push.public_key' => null, 'familytask.push.private_key' => null]);
+    config(['familyos.push.public_key' => null, 'familyos.push.private_key' => null]);
     $erika = parentUser();
     $erika->pushSubscriptions()->forceCreate([
         'endpoint' => 'https://push.example.com/x', 'endpoint_hash' => hash('sha256', 'https://push.example.com/x'),
@@ -165,7 +165,7 @@ it('does nothing without VAPID keys and hides the key from the page', function (
 });
 
 it('shows the public key to signed-in users when configured', function () {
-    config(['familytask.push.public_key' => 'BPublicKeyForTests', 'familytask.push.private_key' => 'private']);
+    config(['familyos.push.public_key' => 'BPublicKeyForTests', 'familyos.push.private_key' => 'private']);
 
     $this->actingAs(parentUser())->get('/')->assertSee('content="BPublicKeyForTests"', false)->assertDontSee('private"', false);
     $this->get('/login')->assertDontSee('vapid-public-key');
@@ -180,7 +180,7 @@ it('generates VAPID keys without writing them anywhere', function () {
 
 it('encrypts and sends pushes and forgets subscriptions the push service reports as gone', function () {
     $keys = VAPID::createVapidKeys();
-    config(['familytask.push.public_key' => $keys['publicKey'], 'familytask.push.private_key' => $keys['privateKey'], 'familytask.push.subject' => 'https://familytask.example.com']);
+    config(['familyos.push.public_key' => $keys['publicKey'], 'familyos.push.private_key' => $keys['privateKey'], 'familyos.push.subject' => 'https://familyos.example.com']);
 
     // A real browser key pair, generated for the test.
     $browser = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);

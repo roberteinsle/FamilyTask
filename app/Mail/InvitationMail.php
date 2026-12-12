@@ -25,7 +25,7 @@ class InvitationMail extends Mailable
     {
         return new Content(
             markdown: 'mail.invitation',
-            with: ['days' => (int) config('familytask.invitation_ttl_days')],
+            with: ['days' => (int) config('familyos.invitation_ttl_days')],
         );
     }
 }

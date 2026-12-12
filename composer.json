@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "roberteinsle/familytask",
+    "name": "roberteinsle/familyos",
     "type": "project",
-    "description": "FamilyTask \u2013 offline-capable family task planner (PWA)",
+    "description": "FamilyOS \u2013 offline-capable family app (PWA): tasks today, more modules to come",
     "keywords": ["laravel", "framework"],
     "license": "AGPL-3.0-only",
     "require": {

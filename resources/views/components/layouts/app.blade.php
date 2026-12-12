@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#0f766e">
+    <meta name="theme-color" content="#4338ca">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -14,33 +14,57 @@
     <meta name="mobile-web-app-capable" content="yes">
     @auth
         @if (\App\Services\Push\WebPushSender::configured())
-            <meta name="vapid-public-key" content="{{ config('familytask.push.public_key') }}">
+            <meta name="vapid-public-key" content="{{ config('familyos.push.public_key') }}">
         @endif
     @endauth
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-dvh">
+    @auth
+        @php
+            // Navigation built from the module registry (App\Modules\ModuleRegistry): home, the active modules, family.
+            $nav = [['route' => 'home', 'label' => __('Home'), 'icon' => 'components.icons.home', 'active' => request()->routeIs('home')]];
+            foreach ($modules ?? [] as $module) {
+                $nav[] = ['route' => $module->routeName(), 'label' => $module->label(), 'icon' => $module->icon(), 'active' => request()->routeIs($module->routeName())];
+            }
+            $nav[] = ['route' => 'family.show', 'label' => __('Family'), 'icon' => 'components.icons.family', 'active' => request()->routeIs('family.*')];
+        @endphp
+    @endauth
     <header class="border-b border-line bg-surface">
-        <div class="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
+        <div class="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 py-3">
             <a href="{{ auth()->check() ? route('home') : route('login') }}" class="flex items-center gap-2 font-semibold text-brand">
-                <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="m9 15 2 2 4-4"/></svg>
+                <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3.5 21 11"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 12.5h2v2h-2zM12.5 12.5h2v2h-2zM9.5 15.5h2v2h-2zM12.5 15.5h2v2h-2z"/></svg>
                 {{ config('app.name') }}
             </a>
             @auth
-                <nav class="flex items-center gap-4 text-sm">
-                    <a href="{{ route('family.show') }}" class="text-muted hover:text-ink">{{ __('Family') }}</a>
-                    <form method="POST" action="{{ route('logout') }}" data-logout>
-                        @csrf
-                        <button type="submit" class="text-muted hover:text-ink">{{ __('Sign out') }}</button>
-                    </form>
+                <nav class="hidden items-center gap-5 text-sm sm:flex" aria-label="{{ __('Main navigation') }}">
+                    @foreach ($nav as $item)
+                        <a href="{{ route($item['route']) }}" @class(['font-semibold text-brand' => $item['active'], 'text-muted hover:text-ink' => ! $item['active']]) @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>
+                    @endforeach
                 </nav>
+                <form method="POST" action="{{ route('logout') }}" data-logout>
+                    @csrf
+                    <button type="submit" class="text-sm text-muted hover:text-ink">{{ __('Sign out') }}</button>
+                </form>
             @endauth
         </div>
     </header>
 
-    <main class="mx-auto flex max-w-2xl flex-col gap-6 px-4 pb-16 pt-6">
+    <main class="mx-auto flex max-w-2xl flex-col gap-6 px-4 pt-6 @auth pb-28 sm:pb-16 @else pb-16 @endauth">
         {{ $slot }}
     </main>
+
+    @auth
+        {{-- Mobile: bottom tab bar with the main areas. --}}
+        <nav class="tab-bar sm:hidden" aria-label="{{ __('Main navigation') }}">
+            @foreach ($nav as $item)
+                <a href="{{ route($item['route']) }}" @class(['tab', 'tab-active' => $item['active']]) @if ($item['active']) aria-current="page" @endif>
+                    @include($item['icon'])
+                    <span>{{ $item['label'] }}</span>
+                </a>
+            @endforeach
+        </nav>
+    @endauth
 </body>
 </html>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\FamilyController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\MemberController;
+use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\TaskController;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 // JSON API for the PWA (session cookie via Sanctum) and later native apps (tokens).
 Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('/me', MeController::class)->name('api.me');
+    Route::get('/modules', ModuleController::class)->name('api.modules.index');
 
     Route::get('/family', [FamilyController::class, 'show'])->name('api.family.show');
     Route::post('/family', [FamilyController::class, 'store'])->middleware('throttle:family-write')->name('api.family.store');

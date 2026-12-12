@@ -3,6 +3,14 @@
 return [
 
     /*
+    | Active modules, in tab bar order. Each key must be registered in the
+    | ModuleRegistry by its module's service provider (App\Modules\…).
+    | Family-level module settings come later; for now every family gets all
+    | active modules.
+    */
+    'modules' => ['tasks'],
+
+    /*
     | Supported UI languages. The first entry is the default and the fallback
     | for browser language detection.
     */

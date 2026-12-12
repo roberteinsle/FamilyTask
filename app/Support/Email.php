@@ -11,7 +11,7 @@ final class Email
 
     public static function isAdminEmail(string $email): bool
     {
-        $admin = self::normalize(config('familytask.admin_email'));
+        $admin = self::normalize(config('familyos.admin_email'));
 
         return $admin !== '' && hash_equals($admin, self::normalize($email));
     }
