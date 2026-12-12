@@ -2,7 +2,7 @@
 // in order once the network is back. Every API write is idempotent, so a
 // request that reached the server before the connection dropped can be
 // sent again without harm.
-const DB_NAME = 'familytask';
+const DB_NAME = 'familyos';
 const STORE = 'queue';
 
 function open() {

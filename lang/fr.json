@@ -114,8 +114,12 @@
     "Turn on notifications": "Activer les notifications",
     "Notifications are on for this device.": "Les notifications sont activées sur cet appareil.",
     "Turn off": "Désactiver",
-    "On iPhone and iPad, notifications only work in the installed app: tap Share, then \"Add to Home Screen\", and open FamilyTask from there.": "Sur iPhone et iPad, les notifications ne fonctionnent que dans l'app installée : touche « Partager », puis « Sur l'écran d'accueil », et ouvre FamilyTask depuis là.",
+    "On iPhone and iPad, notifications only work in the installed app: tap Share, then \"Add to Home Screen\", and open :app from there.": "Sur iPhone et iPad, les notifications ne fonctionnent que dans l'app installée : touche « Partager », puis « Sur l'écran d'accueil », et ouvre :app depuis là.",
     "Notifications are blocked for this site. You can allow them in your browser or system settings.": "Les notifications sont bloquées pour ce site. Tu peux les autoriser dans les réglages du navigateur ou du système.",
     "That did not work. Please try again later.": "Cela n'a pas fonctionné. Réessaie plus tard.",
-    "This is not a known push service.": "Ce n'est pas un service de notifications connu."
+    "This is not a known push service.": "Ce n'est pas un service de notifications connu.",
+    "Home": "Accueil",
+    "Show all": "Tout afficher",
+    "Main navigation": "Navigation principale",
+    "{0} Nothing to do. Enjoy the day!|{1} One open task|[2,*] :count open tasks": "{0} Rien à faire. Profitez de la journée !|{1} Une tâche ouverte|[2,*] :count tâches ouvertes"
 }

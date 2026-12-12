@@ -1,15 +1,15 @@
 @docs/STANDARDS.md
 
-# FamilyTask
+# FamilyOS
 
-A small, offline-capable task planner for families (PWA): create a family, add members, assign tasks, tick them off, and the person who created a task gets a push notification when it is done.
+A small, offline-capable family app (PWA) built from modules (formerly FamilyTask). First module: tasks – create a family, add members, assign tasks, tick them off, and the person who created a task gets a push notification when it is done. Planned modules: shopping list, recipes and meal planning.
 
 The shared standards above apply in full. This file only lists what this project adds or deliberately does differently.
 
 ## Project
 
 - Visibility: **public** repository (open source, AGPL-3.0)
-- Domain: `familytask.einsle.app` (only via `APP_URL`, never hard-coded)
+- Domain: `familyos.einsle.app` (only via `APP_URL`, never hard-coded); the old `familytask.einsle.app` only redirects (301, outside the app)
 - UI languages: English (default and fallback), German, French, Spanish – see deviations
 - Registration: open to every family once `REGISTRATION_OPEN=true`; until then only `ADMIN_EMAIL` and invited people can create an account
 - Reachability: public → admin area `/admin` behind Cloudflare Access
@@ -23,7 +23,7 @@ php artisan serve          # app (plus: npm run dev)
 vendor/bin/pest            # tests (PostgreSQL, database app_test)
 vendor/bin/pint            # code style
 vendor/bin/phpstan analyse --memory-limit=2G  # static analysis
-python3 scripts/build-wiki.py ../FamilyTask.wiki --push  # rebuild the wiki from handbuch/
+python3 scripts/build-wiki.py ../FamilyOS.wiki --push  # rebuild the wiki from handbuch/
 ```
 
 Slash commands: `/login-audit` audits and hardens the sign-in flow.
@@ -38,14 +38,17 @@ Slash commands: `/login-audit` audits and hardens the sign-in flow.
 
 ## Architecture
 
+- **Modules:** `App\Modules\ModuleRegistry` (singleton from `ModuleServiceProvider`) holds all modules (`App\Modules\Contracts\Module`); active ones and their order come from `config('familyos.modules')`. Each module registers itself in its own service provider's `register()` (listed in `bootstrap/providers.php` after `ModuleServiceProvider`). Navigation (mobile tab bar, desktop top nav), home page widgets (`HomeWidget`) and Filament resources come from the registry only. Cross-module contracts live in `App\Modules\Contracts` (e.g. `ShoppingListSink`). The tasks module (`App\Modules\Tasks`) only describes the existing tasks feature; its logic stays in `TaskService`.
+- **API parity:** every user-facing web flow needs an API counterpart (native apps, #24). `tests/Feature/ApiParityTest.php` maps each web route to its API route or lists it as a pure page; `API_PENDING` (auth tokens, invitation acceptance, sign-out) must only shrink.
+- **App name** only from `config('app.name')` (`APP_NAME`); translated texts use the `:app` placeholder. `tests/Unit/TranslationsTest.php` checks that de/fr/es have every key.
 - **API-first:** all logic lives in services (`app/Services`); web controllers, API controllers and Filament only call them. The PWA and a later native app use the same JSON API under `/api` (Sanctum: session cookie for the PWA, tokens for native apps).
 - **Offline sync:** families, members and tasks use UUID primary keys, `updated_at` and soft deletes, so clients can create records offline and sync changes and deletions later.
 - **Notifications** go through Laravel Notifications, so APNs can be added later as another channel.
 - **Accounts:** passwordless only – magic link (`App\Services\Auth\MagicLinkService`, tokens via `App\Support\SecureToken`, hash only, 15 minutes, single use, atomic consume) or passkey (`laravel/passkeys`). After a magic-link sign-in without a passkey the app offers to set one up. Redirects only via `App\Support\SafeRedirect`. The first admin comes from `ADMIN_EMAIL`.
 - **Families:** `App\Services\Family\FamilyService` (create family, members), `InvitationService` (invite an email address into a member slot; accepting signs in via magic link and links the account). A user belongs to at most one family through `members.user_id`. Roles: `parent` (manages members and invitations) and `child`.
 - **Tasks:** `App\Services\Tasks\TaskService` (every member creates and ticks off; changing/deleting only creator or parents). All writes are idempotent (client UUID on create, atomic `completed_at` update) so the offline queue can replay. `TaskCompleted` fires once when someone other than the creator ticks a task off; `NotifyTaskCreator` sends `TaskCompletedNotification` after the response (`defer`).
-- **Push:** notifications implement `HasWebPush` and use the channel `WebPushChannel` → `PushSender` (`WebPushSender`, VAPID keys from `VAPID_*`; tests bind `Tests\Support\FakePushSender`). Subscriptions only through `PushSubscriptionService`, endpoints only from the allowlist `familytask.push.allowed_hosts` (no SSRF). APNs for a native app comes later as another channel.
-- **PWA/offline:** `public/sw.js` (network first for `/` with the last copy as fallback, cache first for `/build`, never `/api`), `public/manifest.webmanifest`, `resources/js/tasks.js` + `offline-queue.js` (forms go to the API, changes wait in IndexedDB while offline). Plain forms keep working without JavaScript. Sign-out clears the cache and the queue.
+- **Push:** notifications implement `HasWebPush` and use the channel `WebPushChannel` → `PushSender` (`WebPushSender`, VAPID keys from `VAPID_*`; tests bind `Tests\Support\FakePushSender`). Subscriptions only through `PushSubscriptionService`, endpoints only from the allowlist `familyos.push.allowed_hosts` (no SSRF). APNs for a native app comes later as another channel.
+- **PWA/offline:** `public/sw.js` (network first for `/` and `/tasks` (`OFFLINE_PAGES`) with the last copy as fallback, cache first for `/build`, never `/api`), `public/manifest.webmanifest`, `resources/js/tasks.js` + `offline-queue.js` (forms go to the API, changes wait in IndexedDB while offline). Plain forms keep working without JavaScript. Sign-out clears the cache and the queue.
 - Middleware: `CloudflareRealIp`, `SecurityHeaders` (CSP, HSTS …), `NoReferrer` on token pages, `SetLocale` (user → session → browser → English). Rate limits in `AppServiceProvider`.
 
 ## Documentation
@@ -55,8 +58,8 @@ Update in the same commit, where affected:
 - `handbuch/<Page>.md`: all details (source of the wiki); English only
 - `README.md`: only for a new module or a changed quick start; keep it short; English only
 - `CLAUDE.md`: on changes to architecture, rules or workflows; English only
-- `docs/` (website `familytask.einsle.app`): for a new module or a changed public presentation; English only
-- Wiki: regenerate with `scripts/build-wiki.py` from `handbuch/` and push to `FamilyTask.wiki.git`; never edit by hand
+- `docs/` (website `familyos.einsle.app`): for a new module or a changed public presentation; English only
+- Wiki: regenerate with `scripts/build-wiki.py` from `handbuch/` and push to `FamilyOS.wiki.git`; never edit by hand
 
 ## Deviations from the standards
 

@@ -21,7 +21,7 @@ class LoginController extends Controller
         }
 
         return view('auth.login', [
-            'registrationOpen' => (bool) config('familytask.registration_open'),
+            'registrationOpen' => (bool) config('familyos.registration_open'),
         ]);
     }
 

@@ -42,6 +42,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::post('/logout', LogoutController::class)->name('logout');
 
+    Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
     Route::middleware('throttle:task-write')->group(function () {
         Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
         Route::put('/tasks/{task}/done', [TaskController::class, 'complete'])->name('tasks.complete');

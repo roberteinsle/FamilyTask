@@ -1,6 +1,6 @@
-# FamilyTask
+# FamilyOS
 
-A small, offline-capable task planner for families. Create your family, add members, assign tasks, tick them off – and whoever created a task gets a push notification when it is done. Works as an installable web app (PWA) on phones, including iOS.
+A small, offline-capable app for families, built from modules. The first module is tasks: create your family, add members, assign tasks, tick them off – and whoever created a task gets a push notification when it is done. A shopping list and recipes with meal planning are planned as further modules. Works as an installable web app (PWA) on phones, including iOS.
 
 Languages: English, German, French, Spanish.
 

@@ -48,7 +48,7 @@ class InvitationService
                 'invited_by_id' => $inviter->id,
                 'email' => $email,
                 'token_hash' => $hash,
-                'expires_at' => now()->addDays((int) config('familytask.invitation_ttl_days')),
+                'expires_at' => now()->addDays((int) config('familyos.invitation_ttl_days')),
             ])->save();
 
             return $invitation;

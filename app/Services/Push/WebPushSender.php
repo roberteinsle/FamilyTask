@@ -22,7 +22,7 @@ class WebPushSender implements PushSender
 
     public static function configured(): bool
     {
-        return filled(config('familytask.push.public_key')) && filled(config('familytask.push.private_key'));
+        return filled(config('familyos.push.public_key')) && filled(config('familyos.push.private_key'));
     }
 
     public function send(iterable $subscriptions, PushMessage $message): void
@@ -34,9 +34,9 @@ class WebPushSender implements PushSender
         try {
             $webPush = new WebPush([
                 'VAPID' => [
-                    'subject' => (string) config('familytask.push.subject'),
-                    'publicKey' => (string) config('familytask.push.public_key'),
-                    'privateKey' => (string) config('familytask.push.private_key'),
+                    'subject' => (string) config('familyos.push.subject'),
+                    'publicKey' => (string) config('familyos.push.public_key'),
+                    'privateKey' => (string) config('familyos.push.private_key'),
                 ],
             ], ['TTL' => 86400, 'urgency' => 'normal'], $this->http ?? new Client(['timeout' => 5, 'connect_timeout' => 3]));
 

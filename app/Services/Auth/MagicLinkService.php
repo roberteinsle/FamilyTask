@@ -59,7 +59,7 @@ class MagicLinkService
                 'invitation_id' => $invitation?->id,
                 'token_hash' => $hash,
                 'locale' => $locale,
-                'expires_at' => now()->addMinutes((int) config('familytask.magic_link_ttl')),
+                'expires_at' => now()->addMinutes((int) config('familyos.magic_link_ttl')),
             ])->save();
         });
 
@@ -159,7 +159,7 @@ class MagicLinkService
 
     private function mayRegister(string $email, ?Invitation $invitation): bool
     {
-        if (Email::isAdminEmail($email) || config('familytask.registration_open')) {
+        if (Email::isAdminEmail($email) || config('familyos.registration_open')) {
             return true;
         }
 
@@ -170,7 +170,7 @@ class MagicLinkService
 
     private function supportedLocale(?string $locale): ?string
     {
-        return $locale !== null && array_key_exists($locale, (array) config('familytask.locales')) ? $locale : null;
+        return $locale !== null && array_key_exists($locale, (array) config('familyos.locales')) ? $locale : null;
     }
 
     private function withinEmailLimit(string $email): bool

@@ -27,7 +27,7 @@ class MagicLinkMail extends Mailable
     {
         return new Content(
             markdown: 'mail.magic-link',
-            with: ['minutes' => (int) config('familytask.magic_link_ttl')],
+            with: ['minutes' => (int) config('familyos.magic_link_ttl')],
         );
     }
 }

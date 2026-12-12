@@ -43,7 +43,7 @@ class PushSubscriptionRequest extends FormRequest
         }
 
         /** @var list<string> $allowed */
-        $allowed = config('familytask.push.allowed_hosts', []);
+        $allowed = config('familyos.push.allowed_hosts', []);
         foreach ($allowed as $suffix) {
             if ($host === $suffix || str_ends_with($host, '.'.$suffix)) {
                 return true;

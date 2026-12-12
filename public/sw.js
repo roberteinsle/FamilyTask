@@ -1,8 +1,10 @@
-// FamilyTask service worker: keeps the task list usable offline.
-// Pages: network first, the last home page as fallback. Built assets and
+// FamilyOS service worker: keeps the home page and the module pages usable
+// offline. Pages in OFFLINE_PAGES: network first, the last copy as fallback. Built assets and
 // icons: cache first (file names carry a hash). The API is never cached;
 // offline changes wait in IndexedDB (resources/js/offline-queue.js).
-const VERSION = 'v2';
+const VERSION = 'v3';
+// Signed-in pages kept for offline use (home and the module pages).
+const OFFLINE_PAGES = ['/', '/tasks'];
 const PAGES = `pages-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 
@@ -26,7 +28,7 @@ self.addEventListener('message', (event) => {
     }
     // Sent after changes reached the server: keep the offline copy current.
     if (event.data === 'refresh') {
-        event.waitUntil(homePage(new Request('/', { credentials: 'same-origin' })).catch(() => {}));
+        event.waitUntil(Promise.all(OFFLINE_PAGES.map((path) => offlinePage(new Request(path, { credentials: 'same-origin' })).catch(() => {}))));
     }
 });
 
@@ -39,8 +41,8 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (request.mode === 'navigate') {
-        if (url.pathname === '/') {
-            event.respondWith(homePage(request));
+        if (OFFLINE_PAGES.includes(url.pathname)) {
+            event.respondWith(offlinePage(request));
         }
         return;
     }
@@ -50,19 +52,20 @@ self.addEventListener('fetch', (event) => {
     }
 });
 
-async function homePage(request) {
+async function offlinePage(request) {
+    const path = new URL(request.url).pathname;
     const cache = await caches.open(PAGES);
     try {
         const response = await fetch(request);
         if (response.ok && !response.redirected) {
-            await cache.put('/', response.clone());
+            await cache.put(path, response.clone());
         } else if (response.redirected) {
             // Signed out or no family: forget the old page.
-            await cache.delete('/');
+            await cache.delete(path);
         }
         return response;
     } catch (error) {
-        const cached = await cache.match('/');
+        const cached = await cache.match(path);
         if (cached) {
             return cached;
         }
@@ -91,7 +94,7 @@ self.addEventListener('push', (event) => {
     } catch {
         data = { body: event.data?.text() };
     }
-    event.waitUntil(self.registration.showNotification(data.title || 'FamilyTask', {
+    event.waitUntil(self.registration.showNotification(data.title || 'FamilyOS', {
         body: data.body || '',
         tag: data.tag || undefined,
         icon: '/icons/icon-192.png',

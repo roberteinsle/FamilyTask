@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Mail;
 beforeEach(function () {
     $this->withoutDefer();
     Mail::fake();
-    config(['familytask.registration_open' => false]);
+    config(['familyos.registration_open' => false]);
 });
 
 function invitedMember(User $parent): Member
